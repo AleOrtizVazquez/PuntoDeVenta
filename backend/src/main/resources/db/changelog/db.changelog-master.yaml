@@ -1,0 +1,4 @@
+databaseChangeLog:
+  - include: { file: cambios/001-esquema.sql, relativeToChangelogFile: true }
+  - include: { file: cambios/002-categorias.sql, relativeToChangelogFile: true }
+  - include: { file: cambios/003-datos-demo.sql, relativeToChangelogFile: true }

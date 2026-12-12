@@ -1,0 +1,118 @@
+@let t = carrito.totales();
+<h1 class="oculto">Vender</h1>
+<div class="pos">
+  <section>
+    <form class="scan" (ngSubmit)="buscar()">
+      <input #buscador id="buscar" name="q" [(ngModel)]="texto" autocomplete="off"
+        placeholder="Escanea o escribe código o nombre (F2)" aria-label="Buscar producto" />
+      <button class="pri">Agregar</button>
+    </form>
+    @if (categorias().length > 1) {
+      <div class="chips">
+        <button type="button" [attr.aria-pressed]="!categoria()" (click)="categoria.set('')">Todo</button>
+        @for (c of categorias(); track c.codigo) {
+          <button type="button" [attr.aria-pressed]="categoria() === c.codigo" (click)="categoria.set(c.codigo)">
+            {{ c.nombre }}
+          </button>
+        }
+      </div>
+    }
+    <div class="grid">
+      @for (p of visibles(); track p.id) {
+        <button type="button" class="prod" [class.out]="p.existencia === 0" (click)="agregar(p)">
+          <app-miniatura [producto]="p" />
+          <span class="b">
+            <span class="n">{{ p.nombre }}</span>
+            <span class="s">
+              <span class="sku">{{ p.sku }}</span>
+              <span [class.low]="p.existencia <= p.stockMinimo">{{ p.existencia ? p.existencia + ' disp.' : 'Agotado' }}</span>
+            </span>
+            <span class="p">{{ p.precio | currency }}</span>
+          </span>
+        </button>
+      } @empty {
+        <div class="empty">
+          @if (!catalogo.listo()) {
+            Cargando mercancía…
+          } @else if (catalogo.productos().length) {
+            Sin coincidencias para “{{ texto() }}”.
+          } @else {
+            <p><b>Aún no hay mercancía registrada.</b></p>
+            @if (sesion.esAdmin()) {
+              <a class="boton pri" routerLink="/mercancia">Registrar productos</a>
+            }
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <aside class="cart" aria-label="Venta actual">
+    <h2>
+      Venta actual
+      <button type="button" class="ghost" [disabled]="!carrito.lineas().length" (click)="vaciando.set(true)">Vaciar</button>
+    </h2>
+    <div class="lines">
+      @for (l of carrito.lineas(); track l.producto.id) {
+        <div class="line">
+          <div>
+            <div class="n">{{ l.producto.nombre }}</div>
+            <div class="s">{{ l.producto.precio | currency }} c/u</div>
+          </div>
+          <div class="qty">
+            <button type="button" [attr.aria-label]="'Quitar uno de ' + l.producto.nombre" (click)="carrito.cambiar(l.producto, -1)">−</button>
+            <span>{{ l.cantidad }}</span>
+            <button type="button" [attr.aria-label]="'Agregar uno de ' + l.producto.nombre" (click)="agregar(l.producto)">+</button>
+          </div>
+          <b>{{ l.producto.precio * l.cantidad | currency }}</b>
+        </div>
+      } @empty {
+        <div class="empty">Escanea un código o toca un producto para empezar.</div>
+      }
+    </div>
+    <div class="row">
+      <label>Descuento %
+        <input type="number" min="0" max="100" step="1" inputmode="numeric" [(ngModel)]="carrito.descuento" />
+      </label>
+      <label>Cliente (opcional)
+        <input maxlength="60" [(ngModel)]="carrito.cliente" />
+      </label>
+    </div>
+    <div class="tot">
+      <div><span>Subtotal ({{ t.articulos }} art.)</span><span>{{ t.subtotal | currency }}</span></div>
+      @if (t.descuento) {
+        <div><span>Descuento {{ carrito.descuentoPct() }}%</span><span>−{{ t.descuento | currency }}</span></div>
+      }
+      <div class="big"><span>Total</span><span>{{ t.total | currency }}</span></div>
+    </div>
+    <div class="pay">
+      @for (f of formasPago; track f.valor) {
+        <button type="button" [attr.aria-pressed]="carrito.formaPago() === f.valor" (click)="carrito.formaPago.set(f.valor)">
+          {{ f.texto }}
+        </button>
+      }
+    </div>
+    @if (carrito.formaPago() === 'EFECTIVO') {
+      <div class="row">
+        <label>Recibido
+          <input type="number" min="0" step="0.5" inputmode="decimal" placeholder="Exacto" [(ngModel)]="carrito.recibido" />
+        </label>
+        <div class="cambio" [class.low]="carrito.faltaEfectivo()">
+          {{ carrito.faltaEfectivo() ? 'Falta' : 'Cambio' }}
+          <b>{{ (carrito.recibido() === null ? 0 : carrito.faltaEfectivo() ? -carrito.cambio() : carrito.cambio()) | currency }}</b>
+        </div>
+      </div>
+    }
+    <button type="button" class="acc cobrar" (click)="cobrar()"
+      [disabled]="!carrito.lineas().length || carrito.faltaEfectivo() || cobrando()">
+      {{ cobrando() ? 'Cobrando…' : 'Cobrar ' + (t.total | currency) }}
+    </button>
+  </aside>
+</div>
+
+@if (vaciando()) {
+  <app-confirmar titulo="Vaciar venta" mensaje="Se quitarán todos los productos de la venta actual." accion="Vaciar" (respuesta)="vaciar($event)" />
+}
+@if (ticket(); as v) {
+  <app-ticket [venta]="v" accion="Nueva venta" (cerrar)="nuevaVenta()" />
+}

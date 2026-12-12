@@ -1,0 +1,100 @@
+@import '@fontsource/dm-serif-display/400.css';
+@import '@fontsource-variable/manrope/wght.css';
+
+:root {
+  color-scheme: light dark;
+  --serif: 'DM Serif Display', Georgia, serif;
+  --bg: light-dark(#fdf5f7, #1a0d12);
+  --card: light-dark(#fff, #26141b);
+  --ink: light-dark(#2a0f19, #f8e8ed);
+  --mut: light-dark(#7d5a66, #c7a3b0);
+  --line: light-dark(#f0d6de, #3d2029);
+  --soft: light-dark(#fbe3ea, #3a1a25);
+  --brand: #8c1d40;
+  --brand2: light-dark(#8c1d40, #ff8fab);
+  --acc: #d92e5e;
+  --warn: light-dark(#b4351b, #ff9a7f);
+}
+
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 'Manrope Variable', system-ui, sans-serif; }
+h1 { font-size: 28px; line-height: 1.2; margin: 0; }
+main h2 { font-size: 18px; margin: 28px 0 10px; }
+
+button, input, select { font: inherit; color: inherit; }
+button, .boton { cursor: pointer; border: 0; border-radius: 10px; min-height: 44px; padding: 0 16px; font-weight: 700; background: var(--soft); }
+.boton { display: inline-grid; place-items: center; text-decoration: none; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+:is(button, input, select, summary, .boton):focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+.pri, button[aria-pressed='true'] { background: var(--brand); color: #fff; }
+.acc { background: var(--acc); color: #fff; }
+.ghost { background: transparent; border: 1px solid var(--line); }
+input, select { font-size: 16px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); width: 100%; }
+input::placeholder { color: var(--mut); opacity: 1; }
+input.ng-touched.ng-invalid { border-color: var(--warn); }
+label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; color: var(--mut); }
+label > :is(input, select) { color: var(--ink); font-weight: 500; }
+
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.sin-margen { margin: 0; }
+.low { color: var(--warn); font-weight: 700; }
+.note { font-size: 14px; color: var(--mut); }
+.error { color: var(--warn); font-weight: 600; margin: 0; }
+.empty { color: var(--mut); text-align: center; padding: 28px 8px; }
+.sku { font-family: ui-monospace, Consolas, monospace; font-size: 14px; font-weight: 600; }
+
+.titulo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; min-height: 44px; }
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.fig { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+.fig b { display: block; font-size: 28px; line-height: 1.2; color: var(--brand2); font-variant-numeric: tabular-nums; }
+.fig b.low { color: var(--warn); }
+.fig span { font-size: 14px; color: var(--mut); }
+
+.tw { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--line); }
+tbody tr:last-child td { border-bottom: 0; }
+th { font-size: 13px; color: var(--mut); background: var(--soft); }
+.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 700px) {
+  .stack thead { display: none; }
+  .stack tr { display: grid; padding-block: 10px; border-bottom: 1px solid var(--line); }
+  .stack td { border: 0; padding: 4px 14px; text-align: left; white-space: normal; }
+  .stack td[data-l] { display: grid; grid-template-columns: 7em 1fr; }
+  .stack td[data-l]::before { content: attr(data-l); color: var(--mut); font: 600 14px/1.6 'Manrope Variable', sans-serif; }
+}
+
+dialog { border: 0; border-radius: 18px; padding: 0; background: var(--card); color: var(--ink); width: min(800px, 100vw - 24px); max-height: calc(100dvh - 24px); }
+dialog.angosto { width: min(440px, 100vw - 24px); }
+dialog::backdrop { background: rgb(30 5 15 / 0.55); }
+.dh { padding: 16px 20px 0; display: flex; justify-content: space-between; align-items: center; }
+.dh h2, main .dh h2 { margin: 0; font-size: 21px; }
+.db { padding: 18px 20px 20px; display: grid; gap: 18px; }
+.foot { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.foot .del { margin-right: auto; background: transparent; color: var(--warn); border: 1px solid var(--line); }
+
+/* Papel: siempre negro sobre blanco, también con tema oscuro. */
+.ticket { background: #fff; color: #111; font: 14px/1.5 ui-monospace, Consolas, monospace; padding: 20px; border: 1px solid var(--line); border-radius: 6px; width: 100%; max-width: 360px; margin: 0 auto; }
+.ticket h4 { font: 400 28px/1 var(--serif); text-align: center; margin: 0 0 4px; color: var(--brand); letter-spacing: 0.08em; }
+.ticket .c { text-align: center; }
+.ticket hr { border: 0; border-top: 1px dashed #999; margin: 8px 0; }
+.ticket .r { display: flex; justify-content: space-between; gap: 12px; }
+.ticket .r span:last-child { text-align: right; flex-shrink: 0; max-width: 65%; overflow-wrap: anywhere; }
+.ticket .t { font-weight: 800; font-size: 17px; }
+.ticket app-codigo-barras { margin-top: 10px; }
+.label { border: 1px solid var(--line); border-radius: 12px; padding: 16px; background: #fff; color: #111; text-align: center; display: grid; gap: 5px; }
+.label .lb { font: 400 20px/1 var(--serif); letter-spacing: 0.08em; color: var(--brand); }
+.label .ln { font-weight: 700; font-size: 15px; line-height: 1.2; overflow-wrap: anywhere; }
+.label .lp { font-size: 26px; line-height: 1.2; font-weight: 800; }
+.label .lc { font: 14px ui-monospace, Consolas, monospace; letter-spacing: 0.15em; }
+
+.aviso { position: fixed; inset: auto auto 24px 50%; translate: -50% 0; margin: 0; border: 0; max-width: min(560px, 100vw - 32px); background: var(--ink); color: var(--bg); padding: 12px 20px; border-radius: 12px; font-weight: 700; }
+
+.impresion { display: none; }
+@media print {
+  @page { margin: 4mm; }
+  body:has(> .impresion) > :not(.impresion) { display: none; }
+  body { background: #fff; }
+  .impresion { display: block; }
+  .impresion .ticket, .impresion .label { width: 72mm; max-width: 100%; margin: 0; padding: 0; border: 0; }
+}

@@ -1,0 +1,18 @@
+# Secretos
+.env
+
+# Java
+backend/target/
+
+# Angular
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+
+# Editores y sistema
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+*.log
