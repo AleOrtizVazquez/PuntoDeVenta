@@ -20,7 +20,7 @@ export const sinRespuesta = (e: unknown) =>
   e instanceof HttpErrorResponse && (e.status === 0 || e.status >= 502);
 
 export function mensajeError(e: unknown): string {
-  if (sinRespuesta(e)) return 'No hay conexión con el servidor. Intenta de nuevo.';
+  if (sinRespuesta(e)) return 'El servidor no responde. Si llevaba rato sin usarse, puede tardar en despertar: intenta de nuevo en unos minutos.';
   if (e instanceof HttpErrorResponse && e.status === 429) return 'Demasiados intentos. Espera un momento.';
   if (e instanceof HttpErrorResponse && e.status < 500 && e.error?.detail) return e.error.detail;
   return 'Algo salió mal. Intenta de nuevo.';

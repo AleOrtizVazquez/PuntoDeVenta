@@ -74,6 +74,10 @@ docs/prototipo  primera versión en un solo HTML
 
 Para cambiar la base de datos, agrega un archivo nuevo en `db/changelog/cambios` y regístralo en `db.changelog-master.yaml`. No edites uno ya aplicado: Liquibase lo detecta y detiene el arranque.
 
+## Publicar en internet
+
+Para una demostración sin costo, sigue [docs/publicar-gratis.md](docs/publicar-gratis.md).
+
 ## Respaldo
 
 ```bash

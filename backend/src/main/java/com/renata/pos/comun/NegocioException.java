@@ -26,6 +26,10 @@ public class NegocioException extends RuntimeException {
         return new NegocioException(HttpStatus.CONFLICT, mensaje);
     }
 
+    public static NegocioException demasiadosIntentos(String mensaje) {
+        return new NegocioException(HttpStatus.TOO_MANY_REQUESTS, mensaje);
+    }
+
     public static NegocioException noAutorizado(String mensaje) {
         return new NegocioException(HttpStatus.UNAUTHORIZED, mensaje);
     }

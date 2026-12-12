@@ -11,7 +11,7 @@ public record UsuarioDto(Long id, String usuario, String nombre, Rol rol, boolea
         return new UsuarioDto(u.getId(), u.getUsuario(), u.getNombre(), u.getRol(), u.isActivo());
     }
 
-    public record Login(@NotBlank String usuario, @NotBlank String password) {
+    public record Login(@NotBlank @Size(max = 40) String usuario, @NotBlank String password) {
     }
 
     public record Sesion(String token, UsuarioDto usuario) {

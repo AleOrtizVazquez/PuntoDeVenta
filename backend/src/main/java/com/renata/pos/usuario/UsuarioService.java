@@ -22,23 +22,29 @@ public class UsuarioService {
     private final PasswordEncoder encoder;
     private final JwtEncoder jwtEncoder;
     private final RenataProperties props;
+    private final LimiteIntentos limite;
     private final String hashFalso;
 
-    UsuarioService(UsuarioRepository usuarios, PasswordEncoder encoder, JwtEncoder jwtEncoder, RenataProperties props) {
+    UsuarioService(UsuarioRepository usuarios, PasswordEncoder encoder, JwtEncoder jwtEncoder, RenataProperties props,
+                   LimiteIntentos limite) {
         this.usuarios = usuarios;
         this.encoder = encoder;
         this.jwtEncoder = jwtEncoder;
         this.props = props;
+        this.limite = limite;
         this.hashFalso = encoder.encode("sin-usuario");
     }
 
     public UsuarioDto.Sesion iniciarSesion(UsuarioDto.Login login) {
-        Usuario u = usuarios.findByUsuario(normalizar(login.usuario())).orElse(null);
+        String nombre = normalizar(login.usuario());
+        limite.registrar(nombre);
+        Usuario u = usuarios.findByUsuario(nombre).orElse(null);
         // Siempre se compara un hash para no revelar por tiempo de respuesta qué usuarios existen.
         boolean coincide = encoder.matches(login.password(), u == null ? hashFalso : u.getPasswordHash());
         if (u == null || !coincide || !u.isActivo()) {
             throw NegocioException.noAutorizado("Usuario o contraseña incorrectos");
         }
+        limite.limpiar(nombre);
         Instant ahora = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .subject(u.getId().toString())

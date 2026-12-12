@@ -81,6 +81,15 @@ class PosIntegracionTest {
     }
 
     @Test
+    void variosIntentosFallidosBloqueanSoloAEseUsuario() throws Exception {
+        for (int i = 0; i < 10; i++) {
+            mvc.perform(login("nadie", "mala")).andExpect(status().isUnauthorized());
+        }
+        mvc.perform(login("NADIE", "mala")).andExpect(status().isTooManyRequests());
+        mvc.perform(login("admin", "admin-de-prueba")).andExpect(status().isOk());
+    }
+
+    @Test
     void elCajeroNoAdministraNiVeCostos() throws Exception {
         crearProducto("PEL-001", "100.00", 5);
         mvc.perform(con(cajero, get("/api/productos"))).andExpect(status().isOk())
@@ -202,6 +211,11 @@ class PosIntegracionTest {
 
     private static MockHttpServletRequestBuilder con(String token, MockHttpServletRequestBuilder r) {
         return r.header("Authorization", "Bearer " + token).contentType(MediaType.APPLICATION_JSON);
+    }
+
+    private static RequestBuilder login(String usuario, String password) {
+        return post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"usuario\":\"%s\",\"password\":\"%s\"}".formatted(usuario, password));
     }
 
     private RequestBuilder foto(int id, byte[] contenido) {
