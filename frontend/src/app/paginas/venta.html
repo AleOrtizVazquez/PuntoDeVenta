@@ -3,16 +3,17 @@
 <div class="pos">
   <section>
     <form class="scan" (ngSubmit)="buscar()">
+      <app-icono nombre="escaner" />
       <input #buscador id="buscar" name="q" [(ngModel)]="texto" autocomplete="off"
         placeholder="Escanea o escribe código o nombre (F2)" aria-label="Buscar producto" />
       <button class="pri">Agregar</button>
     </form>
     @if (categorias().length > 1) {
       <div class="chips">
-        <button type="button" [attr.aria-pressed]="!categoria()" (click)="categoria.set('')">Todo</button>
+        <button type="button" [attr.aria-pressed]="!categoria()" (click)="categoria.set('')"><app-icono /> Todo</button>
         @for (c of categorias(); track c.codigo) {
-          <button type="button" [attr.aria-pressed]="categoria() === c.codigo" (click)="categoria.set(c.codigo)">
-            {{ c.nombre }}
+          <button type="button" [attr.aria-pressed]="categoria() === c.codigo" (click)="categoria.set(c.codigo)" [style.--c]="c.color">
+            <app-icono [nombre]="c.codigo" /> {{ c.nombre }}
           </button>
         }
       </div>
@@ -49,7 +50,7 @@
 
   <aside class="cart" aria-label="Venta actual">
     <h2>
-      Venta actual
+      <span class="ht"><app-icono nombre="venta" /> Venta actual</span>
       <button type="button" class="ghost" [disabled]="!carrito.lineas().length" (click)="vaciando.set(true)">Vaciar</button>
     </h2>
     <div class="lines">

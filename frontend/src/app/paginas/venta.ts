@@ -3,6 +3,7 @@ import { Component, ElementRef, afterNextRender, computed, inject, signal, viewC
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Confirmar } from '../compartido/confirmar';
+import { Icono } from '../compartido/icono';
 import { Miniatura } from '../compartido/miniatura';
 import { Ticket } from '../compartido/ticket';
 import { Avisos } from '../core/avisos';
@@ -14,7 +15,7 @@ import { Sesion } from '../core/sesion';
 
 @Component({
   selector: 'app-venta',
-  imports: [CurrencyPipe, FormsModule, RouterLink, Confirmar, Miniatura, Ticket],
+  imports: [CurrencyPipe, FormsModule, RouterLink, Confirmar, Icono, Miniatura, Ticket],
   templateUrl: './venta.html',
   styleUrl: './venta.css',
 })
