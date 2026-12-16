@@ -57,16 +57,16 @@ import { ProductoDialogo } from './producto-dialogo';
               <td class="chk">
                 <input type="checkbox" [attr.aria-label]="'Seleccionar ' + p.nombre" [checked]="seleccion().has(p.id)" (change)="marcar(p)" />
               </td>
-              <td><app-miniatura class="mini" [producto]="p" /></td>
-              <td class="sku" data-l="Código">{{ p.sku }}</td>
-              <td data-l="Producto"><b>{{ p.nombre }}</b></td>
-              <td data-l="Categoría">{{ catalogo.categoria(p.categoria).nombre }}</td>
-              <td class="num" data-l="Precio">{{ p.precio | currency }}</td>
-              <td class="num" data-l="Costo">{{ p.costo | currency }}</td>
-              <td class="num" data-l="Existencia" [class.low]="bajo(p)">
+              <td class="c-mini"><app-miniatura class="mini" [producto]="p" /></td>
+              <td class="sku c-sku" data-l="Código">{{ p.sku }}</td>
+              <td class="c-nom" data-l="Producto"><b>{{ p.nombre }}</b></td>
+              <td class="c-cat" data-l="Categoría">{{ catalogo.categoria(p.categoria).nombre }}</td>
+              <td class="num c-pre" data-l="Precio">{{ p.precio | currency }}</td>
+              <td class="num c-cos" data-l="Costo">{{ p.costo | currency }}</td>
+              <td class="num c-exi" data-l="Existencia" [class.low]="bajo(p)">
                 {{ p.existencia }}{{ p.existencia === 0 ? ' · agotado' : bajo(p) ? ' · bajo' : '' }}
               </td>
-              <td class="num"><button type="button" class="ghost" (click)="editando.set(p)">Editar</button></td>
+              <td class="num c-edi"><button type="button" class="ghost" (click)="editando.set(p)">Editar</button></td>
             </tr>
           } @empty {
             <tr>
@@ -107,6 +107,33 @@ import { ProductoDialogo } from './producto-dialogo';
     .barra-sel span { margin-right: auto; }
     .mini { width: 46px; height: 46px; border-radius: 8px; font-size: 12px; }
     @media (max-width: 600px) { .bar { grid-template-columns: 1fr; } }
+    /* Celular: cada producto en una tarjeta compacta. */
+    @media (max-width: 700px) {
+      .titulo { flex-wrap: nowrap; }
+      .acciones .ghost { display: none; }
+      tbody tr {
+        display: grid; grid-template-columns: 30px 56px minmax(0, 1fr) auto; column-gap: 10px; row-gap: 2px;
+        align-items: center; padding: 12px 14px 12px 10px;
+      }
+      tbody td, .stack td[data-l] { display: block; padding: 0; border: 0; }
+      .stack td[data-l]::before { content: none; }
+      .c-cat, .c-cos { display: none !important; }
+      td.chk { grid-row: 1 / 4; grid-column: 1; width: auto; }
+      .c-mini { grid-row: 1 / 4; grid-column: 2; }
+      .mini { width: 56px; height: 56px; border-radius: 12px; }
+      .c-nom { grid-row: 1; grid-column: 3 / 5; line-height: 1.25; }
+      .c-sku { grid-row: 2; grid-column: 3; font-size: 12px; color: var(--mut); }
+      .c-pre { grid-row: 2; grid-column: 4; font-weight: 800; color: var(--brand2); }
+      .c-exi { grid-row: 3; grid-column: 3; text-align: left; font-size: 13px; }
+      .stack td.c-exi[data-l]::before { content: 'Existencia '; display: inline; font: inherit; font-weight: 400; color: var(--mut); }
+      tr.sel { background: color-mix(in srgb, var(--soft) 60%, transparent); }
+      tr.sel td { background: transparent; }
+      .c-edi { grid-row: 3; grid-column: 4; }
+      .c-edi button { min-height: 34px; padding: 0 12px; font-size: 13px; }
+      .barra-sel { bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 25; flex-wrap: nowrap; padding: 8px 8px 8px 14px; font-size: 14px; }
+      .barra-sel .pri { min-height: 40px; padding: 0 14px; white-space: nowrap; }
+      .barra-sel .ghost { display: none; }
+    }
   `,
 })
 export class MercanciaPagina {

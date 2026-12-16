@@ -48,7 +48,7 @@
     </div>
   </section>
 
-  <aside class="cart" aria-label="Venta actual">
+  <aside class="cart" aria-label="Venta actual" #cuenta>
     <h2>
       <span class="ht"><app-icono nombre="venta" /> Venta actual</span>
       <button type="button" class="ghost" [disabled]="!carrito.lineas().length" (click)="vaciando.set(true)">Vaciar</button>
@@ -110,6 +110,15 @@
     </button>
   </aside>
 </div>
+
+@if (carrito.lineas().length && !cuentaVisible()) {
+  <button type="button" class="ir-cuenta" (click)="verCuenta()">
+    <app-icono nombre="venta" />
+    <span>{{ t.articulos }} {{ t.articulos === 1 ? 'artículo' : 'artículos' }}</span>
+    <b>{{ t.total | currency }}</b>
+    <span class="flecha">Ver venta</span>
+  </button>
+}
 
 @if (vaciando()) {
   <app-confirmar titulo="Vaciar venta" mensaje="Se quitarán todos los productos de la venta actual." accion="Vaciar" (respuesta)="vaciar($event)" />

@@ -46,7 +46,24 @@
 .cambio.low, .cambio.low b { color: var(--warn); }
 .cobrar { min-height: 60px; font-size: 19px; border-radius: 16px; background: linear-gradient(135deg, var(--acc), var(--brand)); box-shadow: 0 10px 24px rgb(217 46 94 / 0.32); }
 .cobrar:disabled { box-shadow: none; }
+.ir-cuenta { display: none; }
 @media (max-width: 860px) {
   .pos { grid-template-columns: minmax(0, 1fr); }
-  .cart { position: static; }
+  .cart { position: static; scroll-margin-top: 76px; }
+  .ir-cuenta {
+    display: flex; align-items: center; gap: 10px; position: fixed; z-index: 25; left: 14px; right: 14px;
+    bottom: calc(84px + env(safe-area-inset-bottom)); min-height: 56px; padding: 0 18px; border-radius: 18px; color: #fff;
+    background: linear-gradient(135deg, var(--acc), var(--brand)); box-shadow: 0 12px 28px rgb(140 29 64 / 0.4);
+  }
+  .ir-cuenta app-icono { width: 22px; height: 22px; }
+  .ir-cuenta b { margin-left: auto; font-size: 18px; }
+  .ir-cuenta .flecha { font-size: 13px; opacity: 0.85; padding-left: 10px; border-left: 1px solid rgb(255 255 255 / 0.35); }
+}
+@media (min-width: 761px) and (max-width: 860px) { .ir-cuenta { bottom: 16px; } }
+@media (max-width: 600px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .prod .n { font-size: 14px; }
+  .scan button { padding-inline: 16px; }
+  .scan input { font-size: 16px; padding-left: 46px; }
+  .pay button { font-size: 13px; }
 }

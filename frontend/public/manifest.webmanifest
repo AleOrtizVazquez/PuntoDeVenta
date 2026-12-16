@@ -1,0 +1,15 @@
+{
+  "name": "RENATA · Punto de venta",
+  "short_name": "RENATA",
+  "description": "Caja e inventario de la tienda de regalos",
+  "lang": "es-MX",
+  "start_url": "/venta",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fdf5f7",
+  "theme_color": "#8c1d40",
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

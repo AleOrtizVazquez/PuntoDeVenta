@@ -1,5 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, ElementRef, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Confirmar } from '../compartido/confirmar';
@@ -25,6 +25,10 @@ export class VentaPagina {
   protected readonly sesion = inject(Sesion);
   private readonly avisos = inject(Avisos);
   private readonly buscador = viewChild.required<ElementRef<HTMLInputElement>>('buscador');
+  private readonly cuenta = viewChild.required<ElementRef<HTMLElement>>('cuenta');
+  private readonly destruir = inject(DestroyRef);
+  /** En celular el carrito queda abajo; el botón flotante se oculta cuando ya está a la vista. */
+  protected readonly cuentaVisible = signal(false);
 
   protected readonly formasPago = FORMAS_PAGO;
   protected readonly texto = signal('');
@@ -41,7 +45,16 @@ export class VentaPagina {
 
   constructor() {
     void this.catalogo.cargar();
-    afterNextRender(() => this.enfocar());
+    afterNextRender(() => {
+      this.enfocar();
+      const obs = new IntersectionObserver(([e]) => this.cuentaVisible.set(e.isIntersecting), { threshold: 0.15 });
+      obs.observe(this.cuenta().nativeElement);
+      this.destruir.onDestroy(() => obs.disconnect());
+    });
+  }
+
+  protected verCuenta(): void {
+    this.cuenta().nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   /** Un lector de código de barras escribe el código y presiona Enter. */
