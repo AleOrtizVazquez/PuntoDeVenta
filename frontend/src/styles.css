@@ -100,6 +100,15 @@ dialog::backdrop { background: rgb(30 5 15 / 0.5); backdrop-filter: blur(3px); }
 .label .lp { font-size: 26px; line-height: 1.2; font-weight: 800; }
 .label .lc { font: 14px ui-monospace, Consolas, monospace; letter-spacing: 0.15em; }
 
+/* Hoja carta de etiquetas: 3 columnas × 8 renglones, con línea punteada para recortar. */
+.hoja { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 12px; background: #fff; color: #111; }
+.hoja .label { border: 1px dashed #c4c4c4; border-radius: 0; margin: -0.5px; padding: 8px 8px 6px; gap: 2px; align-content: center; overflow: hidden; break-inside: avoid; }
+.hoja .label .lb { font-size: 13px; }
+.hoja .label .ln { font-size: 11px; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hoja .label .lp { font-size: 17px; }
+.hoja .label app-codigo-barras svg { height: 36px; }
+.hoja .label .lc { font-size: 10px; }
+
 .aviso { position: fixed; inset: auto auto 24px 50%; translate: -50% 0; margin: 0; border: 0; max-width: min(560px, 100vw - 32px); background: var(--ink); color: var(--bg); padding: 12px 20px; border-radius: 14px; font-weight: 700; box-shadow: var(--sombra-alta); }
 
 .impresion { display: none; }
@@ -109,4 +118,13 @@ dialog::backdrop { background: rgb(30 5 15 / 0.5); backdrop-filter: blur(3px); }
   body { background: #fff; }
   .impresion { display: block; }
   .impresion .ticket, .impresion .label { width: 72mm; max-width: 100%; margin: 0; padding: 0; border: 0; }
+  @page hoja { size: letter; margin: 8mm; }
+  .impresion:has(.hoja) { page: hoja; }
+  .impresion .hoja { padding: 0; grid-auto-rows: 32.8mm; }
+  .impresion .hoja .label { width: auto; height: 32.8mm; margin: 0; padding: 2mm 2.5mm 1.5mm; border: 0.2mm dashed #bbb; }
+  .impresion .hoja .label .lb { font-size: 10pt; }
+  .impresion .hoja .label .ln { font-size: 8pt; }
+  .impresion .hoja .label .lp { font-size: 13pt; }
+  .impresion .hoja .label app-codigo-barras svg { height: 10mm; }
+  .impresion .hoja .label .lc { font-size: 7.5pt; }
 }

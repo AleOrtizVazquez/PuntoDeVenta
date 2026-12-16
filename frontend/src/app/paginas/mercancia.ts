@@ -4,15 +4,21 @@ import { FormsModule } from '@angular/forms';
 import { Miniatura } from '../compartido/miniatura';
 import { Catalogo } from '../core/catalogo';
 import { Producto } from '../core/modelos';
+import { EtiquetasDialogo } from './etiquetas-dialogo';
 import { ProductoDialogo } from './producto-dialogo';
 
 @Component({
   selector: 'app-mercancia',
-  imports: [CurrencyPipe, FormsModule, Miniatura, ProductoDialogo],
+  imports: [CurrencyPipe, EtiquetasDialogo, FormsModule, Miniatura, ProductoDialogo],
   template: `
     <header class="titulo">
       <h1>Mercancía</h1>
-      <button type="button" class="pri" (click)="editando.set('nuevo')">Nuevo producto</button>
+      <div class="acciones">
+        <button type="button" class="ghost" (click)="imprimiendo.set(true)" [disabled]="!seleccion().size">
+          Imprimir etiquetas{{ seleccion().size ? ' (' + seleccion().size + ')' : '' }}
+        </button>
+        <button type="button" class="pri" (click)="editando.set('nuevo')">Nuevo producto</button>
+      </div>
     </header>
 
     @let c = cifras();
@@ -38,11 +44,19 @@ import { ProductoDialogo } from './producto-dialogo';
     <div class="tw">
       <table class="stack">
         <thead>
-          <tr><th></th><th>Código</th><th>Producto</th><th>Categoría</th><th class="num">Precio</th><th class="num">Costo</th><th class="num">Existencia</th><th></th></tr>
+          <tr>
+            <th class="chk">
+              <input type="checkbox" aria-label="Seleccionar todos los que se muestran" [checked]="todosMarcados()"
+                [indeterminate]="!todosMarcados() && algunoMarcado()" (change)="marcarTodos($any($event.target).checked)" />
+            </th>
+            <th></th><th>Código</th><th>Producto</th><th>Categoría</th><th class="num">Precio</th><th class="num">Costo</th><th class="num">Existencia</th><th></th></tr>
         </thead>
         <tbody>
           @for (p of visibles(); track p.id) {
-            <tr>
+            <tr [class.sel]="seleccion().has(p.id)">
+              <td class="chk">
+                <input type="checkbox" [attr.aria-label]="'Seleccionar ' + p.nombre" [checked]="seleccion().has(p.id)" (change)="marcar(p)" />
+              </td>
               <td><app-miniatura class="mini" [producto]="p" /></td>
               <td class="sku" data-l="Código">{{ p.sku }}</td>
               <td data-l="Producto"><b>{{ p.nombre }}</b></td>
@@ -56,7 +70,7 @@ import { ProductoDialogo } from './producto-dialogo';
             </tr>
           } @empty {
             <tr>
-              <td colspan="8" class="empty">
+              <td colspan="9" class="empty">
                 {{ !catalogo.listo() ? 'Cargando…' : c.productos ? 'Sin coincidencias.' : 'Aún no hay productos. Empieza con “Nuevo producto”.' }}
               </td>
             </tr>
@@ -64,6 +78,18 @@ import { ProductoDialogo } from './producto-dialogo';
         </tbody>
       </table>
     </div>
+
+    @if (seleccion().size) {
+      <div class="barra-sel" role="status">
+        <span><b>{{ seleccion().size }}</b> {{ seleccion().size === 1 ? 'producto seleccionado' : 'productos seleccionados' }}</span>
+        <button type="button" class="ghost" (click)="limpiar()">Quitar selección</button>
+        <button type="button" class="pri" (click)="imprimiendo.set(true)">Imprimir etiquetas</button>
+      </div>
+    }
+
+    @if (imprimiendo()) {
+      <app-etiquetas-dialogo [productos]="seleccionados()" (cerrar)="imprimiendo.set(false)" />
+    }
 
     @if (editando(); as e) {
       <app-producto-dialogo [producto]="e === 'nuevo' ? null : e" (cerrar)="cerrar()" />
@@ -73,6 +99,12 @@ import { ProductoDialogo } from './producto-dialogo';
     button.fig { display: flex; flex-direction: column; text-align: left; font-weight: inherit; }
     button.fig[aria-pressed='true'] { outline: 2px solid var(--brand2); background: var(--card); color: inherit; }
     .bar { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 10px; margin-bottom: 14px; }
+    .acciones { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chk { width: 44px; padding-right: 0; }
+    .chk input { width: 20px; min-height: 20px; height: 20px; accent-color: var(--brand); cursor: pointer; }
+    tr.sel td { background: color-mix(in srgb, var(--soft) 60%, transparent); }
+    .barra-sel { position: sticky; bottom: 16px; margin-top: 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px 10px 18px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--sombra-alta); }
+    .barra-sel span { margin-right: auto; }
     .mini { width: 46px; height: 46px; border-radius: 8px; font-size: 12px; }
     @media (max-width: 600px) { .bar { grid-template-columns: 1fr; } }
   `,
@@ -84,6 +116,11 @@ export class MercanciaPagina {
   protected readonly soloBajos = signal(false);
   protected readonly editando = signal<Producto | 'nuevo' | null>(null);
   protected readonly bajo = (p: Producto) => p.existencia <= p.stockMinimo;
+  protected readonly seleccion = signal(new Set<number>());
+  protected readonly imprimiendo = signal(false);
+  protected readonly seleccionados = computed(() => this.catalogo.productos().filter((p) => this.seleccion().has(p.id)));
+  protected readonly todosMarcados = computed(() => this.visibles().length > 0 && this.visibles().every((p) => this.seleccion().has(p.id)));
+  protected readonly algunoMarcado = computed(() => this.visibles().some((p) => this.seleccion().has(p.id)));
 
   protected readonly visibles = computed(() =>
     this.catalogo.filtrar(this.texto(), this.categoria()).filter((p) => !this.soloBajos() || this.bajo(p)),
@@ -102,6 +139,29 @@ export class MercanciaPagina {
 
   constructor() {
     void this.catalogo.cargar();
+  }
+
+  protected marcar(p: Producto): void {
+    this.seleccion.update((s) => {
+      const n = new Set(s);
+      if (!n.delete(p.id)) n.add(p.id);
+      return n;
+    });
+  }
+
+  protected marcarTodos(marcar: boolean): void {
+    this.seleccion.update((s) => {
+      const n = new Set(s);
+      for (const p of this.visibles()) {
+        if (marcar) n.add(p.id);
+        else n.delete(p.id);
+      }
+      return n;
+    });
+  }
+
+  protected limpiar(): void {
+    this.seleccion.set(new Set());
   }
 
   protected cerrar(): void {
